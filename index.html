@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stellar Drift — Esquiva los Meteoritos</title>
+  <meta name="description" content="Juego 3D espacial: pilota tu nave y esquiva meteoritos en el espacio profundo." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== PANTALLA DE INICIO ===== -->
+  <div id="screen-menu" class="screen active">
+    <div class="menu-bg"></div>
+    <div class="menu-content">
+      <div class="logo-wrap">
+        <div class="logo-glow"></div>
+        <h1 class="logo-title">STELLAR<br/><span>DRIFT</span></h1>
+        <p class="logo-sub">Esquiva los Meteoritos · Survives The Void</p>
+      </div>
+      <div class="menu-stats-bar">
+        <div class="stat-item">
+          <span class="stat-label">MEJOR SCORE</span>
+          <span class="stat-value" id="menu-hiscore">0</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-label">PARTIDAS</span>
+          <span class="stat-value" id="menu-games">0</span>
+        </div>
+      </div>
+      <div class="menu-buttons">
+        <button id="btn-play" class="btn-primary">
+          <span class="btn-icon">▶</span>
+          <span>JUGAR</span>
+        </button>
+        <button id="btn-controls" class="btn-secondary">CONTROLES</button>
+      </div>
+      <div id="controls-panel" class="controls-panel hidden">
+        <div class="ctrl-row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <span>Mover nave</span></div>
+        <div class="ctrl-row"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> · <span>Mover nave</span></div>
+        <div class="ctrl-row"><span>🖱️ Mouse / Touch · </span><span>Controlar dirección</span></div>
+        <div class="ctrl-row"><kbd>Shift</kbd> · <span>Turbo boost</span></div>
+        <div class="ctrl-row"><kbd>ESC</kbd> · <span>Pausa</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HUD IN-GAME ===== -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top">
+      <div class="hud-score-wrap">
+        <span class="hud-label">SCORE</span>
+        <span id="hud-score" class="hud-value">0</span>
+      </div>
+      <div class="hud-center-info">
+        <div id="hud-level-badge" class="level-badge">NIVEL <span id="hud-level">1</span></div>
+        <div id="hud-boost-bar-wrap" class="boost-bar-wrap">
+          <span class="hud-label">TURBO</span>
+          <div class="boost-bar-track">
+            <div id="boost-bar-fill" class="boost-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+      <div class="hud-hi-wrap">
+        <span class="hud-label">MEJOR</span>
+        <span id="hud-hiscore" class="hud-value">0</span>
+      </div>
+    </div>
+    <div class="hud-bottom">
+      <div class="hud-lives">
+        <span class="hud-label">VIDAS</span>
+        <div id="hud-lives-icons" class="lives-icons">
+          <span class="life-icon">🚀</span>
+          <span class="life-icon">🚀</span>
+          <span class="life-icon">🚀</span>
+        </div>
+      </div>
+      <div id="hud-speed-wrap" class="hud-speed-wrap">
+        <span class="hud-label">VELOCIDAD</span>
+        <div class="speed-bar-track">
+          <div id="speed-bar-fill" class="speed-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+    <button id="btn-pause" class="btn-pause">⏸</button>
+  </div>
+
+  <!-- ===== PANTALLA PAUSA ===== -->
+  <div id="screen-pause" class="screen hidden overlay-screen">
+    <div class="overlay-box">
+      <h2 class="overlay-title">PAUSADO</h2>
+      <div class="overlay-score-row">
+        <span>Score actual:</span>
+        <span id="pause-score">0</span>
+      </div>
+      <div class="overlay-buttons">
+        <button id="btn-resume" class="btn-primary">▶ CONTINUAR</button>
+        <button id="btn-menu-from-pause" class="btn-secondary">MENÚ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PANTALLA GAME OVER ===== -->
+  <div id="screen-gameover" class="screen hidden overlay-screen">
+    <div class="overlay-box gameover-box">
+      <div class="gameover-title-wrap">
+        <h2 class="overlay-title gameover-title">GAME OVER</h2>
+        <div class="gameover-sub">La nave fue destruida</div>
+      </div>
+      <div class="gameover-stats">
+        <div class="gs-row">
+          <span>Score Final</span>
+          <span id="go-score" class="gs-val">0</span>
+        </div>
+        <div class="gs-row highlight">
+          <span>🏆 Mejor Score</span>
+          <span id="go-hiscore" class="gs-val">0</span>
+        </div>
+        <div class="gs-row">
+          <span>Nivel Alcanzado</span>
+          <span id="go-level" class="gs-val">1</span>
+        </div>
+        <div class="gs-row">
+          <span>Meteoritos Esquivados</span>
+          <span id="go-dodged" class="gs-val">0</span>
+        </div>
+      </div>
+      <div class="overlay-buttons">
+        <button id="btn-retry" class="btn-primary">↺ REINTENTAR</button>
+        <button id="btn-menu-from-go" class="btn-secondary">MENÚ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CANVAS 3D ===== -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ===== MENSAJE FLASH ===== -->
+  <div id="flash-msg" class="flash-msg hidden"></div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
